@@ -1,0 +1,6 @@
+# Integrar en application.yml del proyecto Spring Boot; NO subir secretos.
+groq:
+  api-key: ${GROQ_API_KEY}
+  model: ${GROQ_MODEL:openai/gpt-oss-20b}
+
+# La clave vive solo en Railway/backend, nunca en Android/Next.js.

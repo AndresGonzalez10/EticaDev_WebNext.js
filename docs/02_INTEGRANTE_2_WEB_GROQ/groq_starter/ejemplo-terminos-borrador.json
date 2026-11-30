@@ -1,0 +1,28 @@
+{
+  "terms": [
+    {
+      "word": "PRIVACIDAD",
+      "hint": "Protección del tratamiento de información personal"
+    },
+    {
+      "word": "CONSENTIMIENTO",
+      "hint": "Autorización en los casos que la requieren"
+    },
+    {
+      "word": "RESPETO",
+      "hint": "Trato considerado hacia las personas"
+    },
+    {
+      "word": "ETICA",
+      "hint": "Reflexión sobre las decisiones correctas"
+    },
+    {
+      "word": "JUSTICIA",
+      "hint": "Principio asociado a trato equitativo"
+    },
+    {
+      "word": "SEGURIDAD",
+      "hint": "Protección de información y sistemas"
+    }
+  ]
+}

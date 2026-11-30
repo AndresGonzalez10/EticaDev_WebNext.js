@@ -1,0 +1,59 @@
+{
+  "questions": [
+    {
+      "prompt": "¿Qué práctica protege la privacidad de los usuarios? (ejemplo 1) (ejemplo 2) (ejemplo 3) (ejemplo 4) (ejemplo 5)",
+      "options": [
+        "Compartir contraseñas",
+        "Solicitar solo los datos necesarios",
+        "Publicar correos",
+        "Desactivar controles"
+      ],
+      "correctIndex": 1,
+      "explanation": "La minimización de datos reduce la información recopilada."
+    },
+    {
+      "prompt": "¿Qué práctica protege la privacidad de los usuarios? (ejemplo 1) (ejemplo 2) (ejemplo 3) (ejemplo 4) (ejemplo 5)",
+      "options": [
+        "Compartir contraseñas",
+        "Solicitar solo los datos necesarios",
+        "Publicar correos",
+        "Desactivar controles"
+      ],
+      "correctIndex": 1,
+      "explanation": "La minimización de datos reduce la información recopilada."
+    },
+    {
+      "prompt": "¿Qué práctica protege la privacidad de los usuarios? (ejemplo 1) (ejemplo 2) (ejemplo 3) (ejemplo 4) (ejemplo 5)",
+      "options": [
+        "Compartir contraseñas",
+        "Solicitar solo los datos necesarios",
+        "Publicar correos",
+        "Desactivar controles"
+      ],
+      "correctIndex": 1,
+      "explanation": "La minimización de datos reduce la información recopilada."
+    },
+    {
+      "prompt": "¿Qué práctica protege la privacidad de los usuarios? (ejemplo 1) (ejemplo 2) (ejemplo 3) (ejemplo 4) (ejemplo 5)",
+      "options": [
+        "Compartir contraseñas",
+        "Solicitar solo los datos necesarios",
+        "Publicar correos",
+        "Desactivar controles"
+      ],
+      "correctIndex": 1,
+      "explanation": "La minimización de datos reduce la información recopilada."
+    },
+    {
+      "prompt": "¿Qué práctica protege la privacidad de los usuarios? (ejemplo 1) (ejemplo 2) (ejemplo 3) (ejemplo 4) (ejemplo 5)",
+      "options": [
+        "Compartir contraseñas",
+        "Solicitar solo los datos necesarios",
+        "Publicar correos",
+        "Desactivar controles"
+      ],
+      "correctIndex": 1,
+      "explanation": "La minimización de datos reduce la información recopilada."
+    }
+  ]
+}

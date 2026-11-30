@@ -1,0 +1,16 @@
+{
+  "project": "EticaDev",
+  "kit": "Integrante 2 - Next.js Web + Groq en Spring Boot",
+  "version": "v2",
+  "database_model": "PostgreSQL v6",
+  "educational_content": "v1",
+  "images": "12 expressions of Tapi PNG 512 transparent",
+  "repositories": {
+    "web": "EticaDev-Web",
+    "backend_ai_module": "EticaDev-Backend/src/main/java/**/ai"
+  },
+  "notes": [
+    "Documentacion y ejemplos, no codigo implementado en repositorios",
+    "El módulo Groq no es un proyecto Java separado"
+  ]
+}

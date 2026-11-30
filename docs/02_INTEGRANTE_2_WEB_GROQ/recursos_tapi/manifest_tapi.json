@@ -1,0 +1,116 @@
+{
+  "project": "ÉticaDev",
+  "name": "Tapi - expresiones",
+  "version": "1.0.0",
+  "format": "PNG RGBA (fondo transparente)",
+  "canvas_pixels": [
+    512,
+    512
+  ],
+  "source": "Nuevo set ilustrado basado en referencia de la mascota existente; revisar semejanza final con los PNG originales antes de producción",
+  "assets": [
+    {
+      "id": "neutro",
+      "file_512": "assets/png/512/tapi_neutro.png",
+      "file_256": "assets/png/256/tapi_neutro.png",
+      "label": "Tapi neutral",
+      "usage": "Base para perfil, estados sin evento"
+    },
+    {
+      "id": "saludando",
+      "file_512": "assets/png/512/tapi_saludando.png",
+      "file_256": "assets/png/256/tapi_saludando.png",
+      "label": "Tapi saludando",
+      "usage": "Bienvenida, acceso inicial"
+    },
+    {
+      "id": "explicando",
+      "file_512": "assets/png/512/tapi_explicando.png",
+      "file_256": "assets/png/256/tapi_explicando.png",
+      "label": "Tapi explicando",
+      "usage": "Introducción de una lección, instrucciones"
+    },
+    {
+      "id": "feliz",
+      "file_512": "assets/png/512/tapi_feliz.png",
+      "file_256": "assets/png/256/tapi_feliz.png",
+      "label": "Tapi feliz",
+      "usage": "Energía alta, actividad completada"
+    },
+    {
+      "id": "pensando",
+      "file_512": "assets/png/512/tapi_pensando.png",
+      "file_256": "assets/png/256/tapi_pensando.png",
+      "label": "Tapi pensando",
+      "usage": "Casos éticos, pregunta de reflexión"
+    },
+    {
+      "id": "animo",
+      "file_512": "assets/png/512/tapi_animo.png",
+      "file_256": "assets/png/256/tapi_animo.png",
+      "label": "Tapi dando ánimo",
+      "usage": "Respuesta incorrecta, apoyo sin castigo"
+    },
+    {
+      "id": "cansado",
+      "file_512": "assets/png/512/tapi_cansado.png",
+      "file_256": "assets/png/256/tapi_cansado.png",
+      "label": "Tapi cansado",
+      "usage": "Energía 1 de 4"
+    },
+    {
+      "id": "durmiendo",
+      "file_512": "assets/png/512/tapi_durmiendo.png",
+      "file_256": "assets/png/256/tapi_durmiendo.png",
+      "label": "Tapi descansando",
+      "usage": "Energía 0 de 4"
+    },
+    {
+      "id": "logro",
+      "file_512": "assets/png/512/tapi_logro.png",
+      "file_256": "assets/png/256/tapi_logro.png",
+      "label": "Tapi celebrando",
+      "usage": "Lección o desafío aprobado"
+    },
+    {
+      "id": "insignia",
+      "file_512": "assets/png/512/tapi_insignia.png",
+      "file_256": "assets/png/256/tapi_insignia.png",
+      "label": "Tapi con insignia",
+      "usage": "Insignia desbloqueada, detalle de logro"
+    },
+    {
+      "id": "bloqueado",
+      "file_512": "assets/png/512/tapi_bloqueado.png",
+      "file_256": "assets/png/256/tapi_bloqueado.png",
+      "label": "Tapi con candado",
+      "usage": "Nivel pendiente de desbloquear"
+    },
+    {
+      "id": "sin_conexion",
+      "file_512": "assets/png/512/tapi_sin_conexion.png",
+      "file_256": "assets/png/256/tapi_sin_conexion.png",
+      "label": "Tapi sin conexión",
+      "usage": "Fallo de red / modo sin conexión"
+    }
+  ],
+  "energy": {
+    "max": 4,
+    "refill_hours_per_bar": 6,
+    "by_current_energy": {
+      "0": "durmiendo",
+      "1": "cansado",
+      "2": "neutro",
+      "3": "feliz",
+      "4": "feliz"
+    },
+    "source_of_truth": "Respuesta de Spring Boot; nunca descontar energía por jugar repasos"
+  },
+  "rules": [
+    "No elegir el estado por hora del teléfono o por suposiciones",
+    "No mostrar respuestas de Groq desde el frontend",
+    "El texto del estado es independiente de la imagen",
+    "Respetar reducir movimiento",
+    "Nunca usar el estado cansado para avergonzar al usuario"
+  ]
+}
