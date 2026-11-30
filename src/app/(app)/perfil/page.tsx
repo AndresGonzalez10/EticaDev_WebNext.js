@@ -44,38 +44,47 @@ export default function MiPerfilPage() {
       {/* ─────────────────────────────────────────────────────────────
           3. TARJETA PRINCIPAL DE USUARIO
       ───────────────────────────────────────────────────────────── */}
-      <div className="w-full bg-white rounded-3xl border border-[#F0F1F2] p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div className="flex items-center gap-5">
+      <div className="w-full bg-white rounded-3xl border border-[#F0F1F2] p-5 sm:p-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6 overflow-hidden">
+        <div className="flex items-start sm:items-center gap-3.5 sm:gap-5 w-full min-w-0">
           {/* Avatar con foto / inicial */}
-          <div className="relative w-20 h-20 sm:w-22 sm:h-22 rounded-full overflow-hidden bg-gradient-to-tr from-[#35C575] to-[#258B52] p-0.5 shadow-sm shrink-0 flex items-center justify-center">
-            <div className="w-full h-full rounded-full bg-[#17191B] flex items-center justify-center text-white text-2xl font-black">
+          <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-gradient-to-tr from-[#35C575] to-[#258B52] p-0.5 shadow-sm shrink-0 flex items-center justify-center mt-0.5 sm:mt-0">
+            <div className="w-full h-full rounded-full bg-[#17191B] flex items-center justify-center text-white text-xl sm:text-2xl font-black">
               {studentName.charAt(0)}
             </div>
           </div>
 
           {/* Datos del Usuario y Badges Inmutables */}
-          <div className="flex flex-col gap-1">
-            <h2 className="text-2xl font-black text-[#17191B] tracking-tight">
+          <div className="flex flex-col gap-1 min-w-0 flex-1">
+            <h2 className="text-xl sm:text-2xl font-black text-[#17191B] tracking-tight truncate">
               {studentName}
             </h2>
-            <p className="text-xs sm:text-sm text-[#6B7280]">
+            <p className="text-xs sm:text-sm text-[#6B7280] truncate">
               Cuenta personal de ÉticaDev
             </p>
 
-            <div className="flex flex-wrap items-center gap-2 mt-2">
-              {/* Correo Inmutable */}
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#F5F6F7] text-[#4B5563] border border-[#E5E7EB]">
-                <svg className="w-3.5 h-3.5 text-[#6B7280]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <div className="flex flex-wrap items-center gap-2 mt-2 w-full min-w-0">
+              {/* Correo Inmutable (Truncado adaptativo sin desbordar el recuadro blanco) */}
+              <div
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium bg-[#F5F6F7] text-[#4B5563] border border-[#E5E7EB] max-w-full min-w-0"
+                title={studentEmail}
+              >
+                <svg className="w-3.5 h-3.5 text-[#6B7280] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
-                <span>{studentEmail}</span>
-                <span className="text-[10px] text-[#9CA3AF] font-bold uppercase ml-1">(Inmutable)</span>
+                <span className="truncate max-w-[130px] xs:max-w-[170px] sm:max-w-[260px] md:max-w-none">
+                  {studentEmail}
+                </span>
+                <span className="text-[10px] text-[#9CA3AF] font-bold uppercase shrink-0">
+                  (Inmutable)
+                </span>
               </div>
 
               {/* Edad Inmutable */}
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#F5F6F7] text-[#4B5563] border border-[#E5E7EB]">
+              <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium bg-[#F5F6F7] text-[#4B5563] border border-[#E5E7EB] shrink-0">
                 <span>{studentAge} años</span>
-                <span className="text-[10px] text-[#9CA3AF] font-bold uppercase ml-1">(Inmutable)</span>
+                <span className="text-[10px] text-[#9CA3AF] font-bold uppercase">
+                  (Inmutable)
+                </span>
               </div>
             </div>
           </div>
@@ -85,7 +94,7 @@ export default function MiPerfilPage() {
         <button
           type="button"
           onClick={() => setIsEditNameOpen(true)}
-          className="bg-[#ECF8F1] text-[#258B52] border border-[#35C575]/20 font-semibold text-xs sm:text-sm px-6 py-3 rounded-full hover:bg-[#E0F4E8] transition-colors inline-flex items-center gap-2 self-start md:self-auto cursor-pointer"
+          className="bg-[#ECF8F1] text-[#258B52] border border-[#35C575]/20 font-semibold text-xs sm:text-sm px-6 py-3 rounded-full hover:bg-[#E0F4E8] transition-colors inline-flex items-center justify-center gap-2 w-full md:w-auto shrink-0 cursor-pointer"
         >
           Editar nombre
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -103,7 +112,7 @@ export default function MiPerfilPage() {
           <span className="text-xs font-bold text-[#17191B]">
             Mi progreso
           </span>
-          <div className="bg-white rounded-2xl border border-[#F0F1F2] p-5 shadow-xs flex items-center justify-between gap-3 h-full">
+          <div className="bg-white rounded-2xl border border-[#F0F1F2] p-4 sm:p-5 shadow-xs flex items-center justify-between gap-2 sm:gap-3 h-full overflow-hidden">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-full bg-[#F5F6F7] text-[#17191B] flex items-center justify-center shrink-0">
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
