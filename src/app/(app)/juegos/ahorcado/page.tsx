@@ -230,17 +230,25 @@ function AhorcadoGameContent() {
               {isApproved ? 'El siguiente aprendizaje te espera.' : 'Puedes lograrlo a tu ritmo.'}
             </p>
 
-            {/* CTA Botón */}
-            <button
-              type="button"
-              onClick={handleRestart}
-              className="mt-2 inline-flex items-center gap-2 bg-[#17191B] text-white text-sm font-semibold py-3.5 px-7 rounded-full hover:bg-[#2A2E33] transition-colors shadow-sm"
-            >
-              {isApproved ? 'Jugar otra vez' : 'Volver a intentar'}
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-              </svg>
-            </button>
+            {/* CTA Botones */}
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={handleRestart}
+                className="inline-flex items-center gap-2 bg-[#17191B] text-white text-sm font-semibold py-3.5 px-7 rounded-full hover:bg-[#2A2E33] transition-colors shadow-sm cursor-pointer"
+              >
+                {isApproved ? 'Jugar otra vez' : 'Volver a intentar'}
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </button>
+              <Link
+                href="/juegos"
+                className="inline-flex items-center gap-2 bg-white text-[#17191B] border border-[#F0F1F2] text-sm font-semibold py-3.5 px-6 rounded-full hover:bg-[#F5F6F7] transition-colors shadow-2xs"
+              >
+                Volver al menú de juegos
+              </Link>
+            </div>
           </div>
 
           {/* Columna Derecha: Tapi Celebrando o Animando con Bocadillo */}

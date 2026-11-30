@@ -157,28 +157,44 @@ export const AssessmentResultView: React.FC<AssessmentResultViewProps> = ({
             {isPassed ? 'El siguiente aprendizaje te espera.' : 'Puedes lograrlo a tu ritmo.'}
           </p>
 
-          {/* Botón de Acción Principal */}
+          {/* Botones de Acción Principal y Retorno */}
           {isPassed ? (
-            <Link
-              href={`/lecciones/${nextLessonId}`}
-              className="h-12 px-8 rounded-full bg-text-primary text-white font-semibold text-sm hover:bg-black active:scale-[0.98] transition-all flex items-center gap-2.5 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <span>Siguiente lección</span>
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-              </svg>
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href={`/lecciones/${nextLessonId}`}
+                className="h-12 px-8 rounded-full bg-text-primary text-white font-semibold text-sm hover:bg-black active:scale-[0.98] transition-all flex items-center gap-2.5 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <span>Siguiente lección</span>
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </Link>
+              <Link
+                href="/niveles/1"
+                className="h-12 px-6 rounded-full border border-border bg-surface text-text-primary font-semibold text-sm hover:bg-neutral-disabled/40 transition-all flex items-center gap-2"
+              >
+                <span>Volver al nivel</span>
+              </Link>
+            </div>
           ) : (
-            <button
-              type="button"
-              onClick={onRetry}
-              className="h-12 px-8 rounded-full bg-text-primary text-white font-semibold text-sm hover:bg-black active:scale-[0.98] transition-all flex items-center gap-2.5 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <span>Volver a intentar</span>
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-              </svg>
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={onRetry}
+                className="h-12 px-8 rounded-full bg-text-primary text-white font-semibold text-sm hover:bg-black active:scale-[0.98] transition-all flex items-center gap-2.5 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <span>Volver a intentar</span>
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </button>
+              <Link
+                href="/lecciones/1/contenido/1"
+                className="h-12 px-6 rounded-full border border-border bg-surface text-text-primary font-semibold text-sm hover:bg-neutral-disabled/40 transition-all flex items-center gap-2"
+              >
+                <span>Repasar contenido</span>
+              </Link>
+            </div>
           )}
         </div>
 

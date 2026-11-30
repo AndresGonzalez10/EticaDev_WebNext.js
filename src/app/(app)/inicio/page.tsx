@@ -253,9 +253,13 @@ export default function InicioPage() {
                 <h3 className="text-sm font-bold text-text-primary">
                   Tus insignias
                 </h3>
-                <span className="text-xs font-bold text-primary">
-                  1 obtenida
-                </span>
+                <Link
+                  href="/insignias"
+                  className="text-xs font-bold text-primary hover:underline flex items-center gap-0.5"
+                >
+                  <span>Ver todas</span>
+                  <span className="text-[11px]">&gt;</span>
+                </Link>
               </div>
               <p className="text-xs text-text-secondary mb-4">
                 Pequeños logros, grandes avances.
@@ -264,49 +268,61 @@ export default function InicioPage() {
               {/* Cuadrícula de 3 insignias recientes */}
               <div className="grid grid-cols-3 gap-3">
                 {/* 1. Obtenida */}
-                <div className="p-3 rounded-2xl bg-soft-green/70 border border-primary/30 flex flex-col items-center text-center shadow-xs">
-                  <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-1.5">
+                <Link
+                  href="/insignias/primer-paso"
+                  className="p-3 rounded-2xl bg-soft-green/70 border border-primary/30 flex flex-col items-center text-center shadow-xs hover:border-primary transition-all group"
+                  title="Ver detalle de insignia"
+                >
+                  <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
                     <svg className="w-5 h-5 fill-primary text-primary" viewBox="0 0 24 24">
                       <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
                     </svg>
                   </div>
-                  <span className="text-xs font-bold text-text-primary truncate w-full">
+                  <span className="text-xs font-bold text-text-primary truncate w-full group-hover:text-primary transition-colors">
                     Primer paso
                   </span>
                   <span className="text-[10px] text-primary font-bold mt-0.5">
                     Obtenida
                   </span>
-                </div>
+                </Link>
 
                 {/* 2. Bloqueada */}
-                <div className="p-3 rounded-2xl bg-surface border border-border flex flex-col items-center text-center opacity-70">
-                  <div className="w-9 h-9 rounded-full bg-neutral-disabled/60 text-text-secondary/50 flex items-center justify-center mb-1.5">
+                <Link
+                  href="/insignias/raices-eticas"
+                  className="p-3 rounded-2xl bg-surface border border-border flex flex-col items-center text-center opacity-70 hover:opacity-100 hover:border-primary/40 transition-all group"
+                  title="Ver detalle de insignia"
+                >
+                  <div className="w-9 h-9 rounded-full bg-neutral-disabled/60 text-text-secondary/50 flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                     </svg>
                   </div>
-                  <span className="text-xs font-medium text-text-secondary truncate w-full">
+                  <span className="text-xs font-medium text-text-secondary truncate w-full group-hover:text-text-primary transition-colors">
                     Raíces éticas
                   </span>
                   <span className="text-[10px] text-text-secondary/60 mt-0.5">
                     Bloqueada
                   </span>
-                </div>
+                </Link>
 
                 {/* 3. Bloqueada */}
-                <div className="p-3 rounded-2xl bg-surface border border-border flex flex-col items-center text-center opacity-70">
-                  <div className="w-9 h-9 rounded-full bg-neutral-disabled/60 text-text-secondary/50 flex items-center justify-center mb-1.5">
+                <Link
+                  href="/insignias/buen-criterio"
+                  className="p-3 rounded-2xl bg-surface border border-border flex flex-col items-center text-center opacity-70 hover:opacity-100 hover:border-primary/40 transition-all group"
+                  title="Ver detalle de insignia"
+                >
+                  <div className="w-9 h-9 rounded-full bg-neutral-disabled/60 text-text-secondary/50 flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                   </div>
-                  <span className="text-xs font-medium text-text-secondary truncate w-full">
+                  <span className="text-xs font-medium text-text-secondary truncate w-full group-hover:text-text-primary transition-colors">
                     Buen criterio
                   </span>
                   <span className="text-[10px] text-text-secondary/60 mt-0.5">
                     Bloqueada
                   </span>
-                </div>
+                </Link>
               </div>
             </Card>
           </div>

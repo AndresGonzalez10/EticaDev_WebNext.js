@@ -6,13 +6,26 @@ import { TapiMascotWeb } from '@/components/mascot/TapiMascotWeb';
 
 export type SystemStateType = 'out_of_energy' | 'connection_error' | 'preparing_activity';
 
+interface StateItemConfig {
+  category: string;
+  mainTitle: string;
+  mainSubtitle: string;
+  innerTitle: string;
+  description: string;
+  badgeText: string;
+  tapiTitle: string;
+  tapiMood: 'durmiendo' | 'sin_conexion' | 'pensando';
+  buttonText: string;
+  buttonHref?: string;
+}
+
 export interface SystemStateViewProps {
   state: SystemStateType;
   rechargeTime?: string;
   onRetry?: () => void;
 }
 
-const stateConfig = {
+const stateConfig: Record<SystemStateType, StateItemConfig> = {
   out_of_energy: {
     category: 'TU ENERGÍA',
     mainTitle: 'Sin energía por ahora',
@@ -21,7 +34,7 @@ const stateConfig = {
     description: 'Cada una de las cuatro energías se recupera en 6 horas.',
     badgeText: 'Próxima recarga: 02 h 15 min',
     tapiTitle: '¡Repasa mientras recargas!',
-    tapiMood: 'durmiendo' as const,
+    tapiMood: 'durmiendo',
     buttonText: 'Ir a juegos de repaso',
     buttonHref: '/juegos',
   },
@@ -33,7 +46,7 @@ const stateConfig = {
     description: 'Se presentó un problema al generar el ejercicio. Revisa tu conexión.',
     badgeText: '✓ No se descontó energía',
     tapiTitle: '¡Inténtalo de nuevo!',
-    tapiMood: 'sin_conexion' as const,
+    tapiMood: 'sin_conexion',
     buttonText: 'Reintentar',
   },
   preparing_activity: {
@@ -44,7 +57,7 @@ const stateConfig = {
     description: 'La actividad aparecerá cuando esté lista.',
     badgeText: '✓ Preparando contenido educativo',
     tapiTitle: '¡Preparando tu aprendizaje!',
-    tapiMood: 'pensando' as const,
+    tapiMood: 'pensando',
     buttonText: 'Volver a lecciones',
     buttonHref: '/niveles/1',
   },
