@@ -67,7 +67,7 @@ export interface RulesResponse {
   ruleVersion: string;
 }
 
-export type LegalDocumentType = 'TERMS' | 'PRIVACY';
+export type LegalDocumentType = 'TERMS' | 'PRIVACY_NOTICE';
 
 export interface LegalDocumentResponse {
   id: string;

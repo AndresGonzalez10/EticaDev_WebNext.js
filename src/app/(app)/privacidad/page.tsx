@@ -74,7 +74,7 @@ export default function AvisoPrivacidadPage() {
   React.useEffect(() => {
     let active = true;
     legalService
-      .getCurrentDocument('PRIVACY')
+      .getCurrentDocument('PRIVACY_NOTICE')
       .then((doc) => {
         if (active) setLegalDoc(doc);
       })

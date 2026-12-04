@@ -6,7 +6,7 @@ import type {
 } from '@/types/api';
 
 export const legalService = {
-  /** Obtiene el documento legal vigente (TERMS o PRIVACY) */
+  /** Obtiene el documento legal vigente (TERMS o PRIVACY_NOTICE) */
   getCurrentDocument(type: LegalDocumentType): Promise<LegalDocumentResponse> {
     return apiClient<LegalDocumentResponse>(
       `/legal/documents/current?type=${encodeURIComponent(type)}`

@@ -30,7 +30,7 @@ export default function RegisterPage() {
     async function loadLegalVersions() {
       const [termsRes, privacyRes] = await Promise.allSettled([
         legalService.getCurrentDocument('TERMS'),
-        legalService.getCurrentDocument('PRIVACY'),
+        legalService.getCurrentDocument('PRIVACY_NOTICE'),
       ]);
 
       if (!active) return;
