@@ -26,9 +26,18 @@ export async function POST(request: Request) {
       },
     };
 
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    const demoAccessCode =
+      process.env.ETICADEV_DEMO_ACCESS_CODE || process.env.DEMO_ACCESS_CODE;
+    if (demoAccessCode) {
+      headers['X-Demo-Access-Code'] = demoAccessCode;
+    }
+
     const backendRes = await fetch(`${getBackendBaseUrl()}/auth/register`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(payload),
       cache: 'no-store',
     });
