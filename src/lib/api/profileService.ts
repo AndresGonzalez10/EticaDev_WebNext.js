@@ -91,6 +91,11 @@ export const profileService = {
     return apiClient<ArcoList>(`/arco/requests?limit=${limit}`);
   },
 
+  /** Consulta el estado de una solicitud ARCO propia por su identificador */
+  getArcoRequest(requestId: string): Promise<ArcoReceipt> {
+    return apiClient<ArcoReceipt>(`/arco/requests/${encodeURIComponent(requestId)}`);
+  },
+
   /** Solicita la eliminación de la cuenta (202 Accepted) */
   requestAccountDeletion(
     payload: DeletionRequest,
