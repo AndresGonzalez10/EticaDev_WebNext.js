@@ -5,6 +5,8 @@ import type {
   AssessmentSubmission,
   AttemptList,
   AttemptSummary,
+  HangmanReveal,
+  HangmanRevealRequest,
 } from '@/types/api';
 
 export const assessmentService = {
@@ -45,12 +47,21 @@ export const assessmentService = {
       method: 'POST',
       body: {
         assessmentToken: payload.assessmentToken,
-        answers: payload.answers.map((a) => ({
-          itemId: a.itemId,
-          optionId: a.optionId,
-        })),
+        answers: payload.answers,
       },
       idempotencyKey: idempotencyKey ?? true,
+    });
+  },
+
+  /** Consulta de solo lectura del estado en vivo del ahorcado (no consume el intento) */
+  revealHangman(payload: HangmanRevealRequest): Promise<HangmanReveal> {
+    return apiClient<HangmanReveal>('/evaluations/reveal', {
+      method: 'POST',
+      body: {
+        assessmentToken: payload.assessmentToken,
+        itemId: payload.itemId,
+        guessedLetters: payload.guessedLetters,
+      },
     });
   },
 

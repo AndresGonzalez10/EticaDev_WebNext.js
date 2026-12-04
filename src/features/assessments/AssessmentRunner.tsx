@@ -212,6 +212,7 @@ export function AssessmentRunner({ mode, resourceId }: AssessmentRunnerProps) {
     setSubmitError('');
     try {
       const submissionAnswers = questions.map((q) => ({
+        type: 'QUIZ' as const,
         itemId: q.id,
         optionId: answers[q.id] || selectedOptionId,
       }));

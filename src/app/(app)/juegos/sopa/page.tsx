@@ -46,6 +46,7 @@ function SopaGameContent() {
   const [startCell, setStartCell] = React.useState<Coord | null>(null);
   const [lockedCells, setLockedCells] = React.useState<Set<string>>(new Set());
   const [feedback, setFeedback] = React.useState('');
+  const [finishing, setFinishing] = React.useState(false);
 
   const startSession = React.useCallback(async () => {
     if (!hasScope) return;
@@ -58,7 +59,7 @@ function SopaGameContent() {
     const mode: GameMode = modo?.toUpperCase() === 'LEVEL' || nivel ? 'LEVEL' : 'GENERAL';
     try {
       const created = await gamesService.startSession({
-        gameType: 'SOPA',
+        gameType: 'WORD_SEARCH',
         mode,
         levelId: mode === 'LEVEL' ? nivel : null,
       });
@@ -152,13 +153,15 @@ function SopaGameContent() {
   const foundIds = new Set(session.progress?.foundWordIds || []);
 
   const handleCellClick = async (row: number, col: number) => {
+    if (finishing) return;
     if (!startCell) {
       setStartCell({ row, col });
       setFeedback('Ahora toca la última letra de la palabra.');
       return;
     }
 
-    const line = getLineCoords(startCell, { row, col });
+    const origin = startCell;
+    const line = getLineCoords(origin, { row, col });
     setStartCell(null);
 
     if (!line) {
@@ -172,8 +175,8 @@ function SopaGameContent() {
     const matched = targetWords.find(
       (w) =>
         !foundIds.has(w.id) &&
-        (w.word.toUpperCase() === forwardWord.toUpperCase() ||
-          w.word.toUpperCase() === reverseWord.toUpperCase())
+        (w.word?.toUpperCase() === forwardWord.toUpperCase() ||
+          w.word?.toUpperCase() === reverseWord.toUpperCase())
     );
 
     if (!matched) {
@@ -190,11 +193,31 @@ function SopaGameContent() {
 
     try {
       const updated = await gamesService.sendAction(session.id, {
-        action: { type: 'WORD_FOUND', wordId: matched.id },
+        action: {
+          type: 'WORD_FOUND',
+          wordId: matched.id,
+          start: origin,
+          end: { row, col },
+        },
       });
       setSession(updated);
     } catch {
       setErrorState(true);
+    }
+  };
+
+  const handleFinish = async () => {
+    if (finishing) return;
+    setFinishing(true);
+    try {
+      const updated = await gamesService.sendAction(session.id, {
+        action: { type: 'FINISH_WORD_SEARCH' },
+      });
+      setSession(updated);
+    } catch {
+      setErrorState(true);
+    } finally {
+      setFinishing(false);
     }
   };
 
@@ -288,6 +311,21 @@ function SopaGameContent() {
             })}
           </div>
         </div>
+      </div>
+
+      {/* Cierre del repaso */}
+      <div className="bg-white rounded-3xl border border-[#F0F1F2] p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p className="text-xs sm:text-sm text-[#6B7280] text-center sm:text-left">
+          Llevas {foundIds.size} de {targetWords.length} palabras. Puedes cerrar el tablero cuando quieras.
+        </p>
+        <button
+          type="button"
+          onClick={handleFinish}
+          disabled={finishing}
+          className="h-11 px-7 rounded-full bg-[#17191B] text-white text-xs sm:text-sm font-semibold hover:bg-black disabled:opacity-40 transition-all shrink-0"
+        >
+          {finishing ? 'Enviando…' : 'Ver resultado'}
+        </button>
       </div>
     </div>
   );

@@ -292,24 +292,27 @@ export interface QuizOption {
 export interface QuizQuestion {
   id: string;
   prompt: string;
+  hint?: string | null;
   options: QuizOption[];
 }
 
 export interface QuizActivity {
   type: 'QUIZ';
+  minCorrect?: number;
   questions: QuizQuestion[];
 }
 
 export interface WordSearchTarget {
   id: string;
-  word: string;
   label: string;
-  hint: string;
+  word?: string;
+  hint?: string;
 }
 
 export interface WordSearchActivity {
   type: 'WORD_SEARCH';
-  words: WordSearchTarget[];
+  minCorrect?: number;
+  words?: WordSearchTarget[];
   targetWords: WordSearchTarget[];
   cells: string[][];
   requiredWords: number;
@@ -324,7 +327,9 @@ export interface HangmanPuzzle {
 
 export interface HangmanActivity {
   type: 'HANGMAN';
+  minCorrect?: number;
   puzzles: HangmanPuzzle[];
+  expiresAt?: string | null;
 }
 
 export type PublicActivity = QuizActivity | WordSearchActivity | HangmanActivity;
@@ -332,7 +337,7 @@ export type PublicActivity = QuizActivity | WordSearchActivity | HangmanActivity
 // ─── Evaluaciones y Desafíos ─────────────────────────────────────────────────
 
 export interface ActivityScope {
-  kind: 'LESSON' | 'LEVEL' | string;
+  kind: 'LESSON' | 'LEVEL_CHALLENGE' | string;
   resourceId: string;
 }
 
@@ -349,14 +354,46 @@ export interface AssessmentSession {
   expiresAt: string;
 }
 
-export interface AssessmentAnswerItem {
+export interface QuizAnswer {
+  type: 'QUIZ';
   itemId: string;
   optionId: string;
 }
 
+export interface WordSearchAnswer {
+  type: 'WORD_SEARCH';
+  itemId: string;
+  startRow: number;
+  startCol: number;
+  endRow: number;
+  endCol: number;
+}
+
+export interface HangmanAnswer {
+  type: 'HANGMAN';
+  itemId: string;
+  guessedLetters: string[];
+}
+
+export type ActivityAnswer = QuizAnswer | WordSearchAnswer | HangmanAnswer;
+
 export interface AssessmentSubmission {
   assessmentToken: string;
-  answers: AssessmentAnswerItem[];
+  answers: ActivityAnswer[];
+}
+
+export interface HangmanRevealRequest {
+  assessmentToken: string;
+  itemId: string;
+  guessedLetters: string[];
+}
+
+export interface HangmanReveal {
+  itemId: string;
+  revealedMask: string;
+  mistakesRemaining: number;
+  finished: boolean;
+  won: boolean;
 }
 
 export interface AssessmentResult {
@@ -393,8 +430,13 @@ export interface AttemptList {
 
 // ─── Juegos de Repaso ────────────────────────────────────────────────────────
 
-export type GameType = 'QUIZ' | 'SOPA' | 'AHORCADO';
+export type GameType = 'QUIZ' | 'WORD_SEARCH' | 'HANGMAN';
 export type GameMode = 'GENERAL' | 'LEVEL';
+
+export interface GameCell {
+  row: number;
+  col: number;
+}
 
 export interface GameOptions {
   supportedTypes: GameType[] | string[];
@@ -412,8 +454,10 @@ export interface GameStartRequest {
 
 export type GameActionPayload =
   | { type: 'QUIZ_CHOICE'; itemId: string; optionId: string }
-  | { type: 'WORD_FOUND'; wordId: string }
-  | { type: 'LETTER_GUESS'; letter: string };
+  | { type: 'WORD_FOUND'; wordId: string; start: GameCell; end: GameCell }
+  | { type: 'LETTER_GUESS'; puzzleId: string; letter: string }
+  | { type: 'FINISH_WORD_SEARCH' }
+  | { type: 'NEXT_WORD'; puzzleId: string };
 
 export interface GameActionRequest {
   action: GameActionPayload;
@@ -422,12 +466,13 @@ export interface GameActionRequest {
 export interface GameProgress {
   completedItems: number;
   totalItems: number;
-  mistakesRemaining: number;
+  mistakesRemaining: number | null;
   currentItemId: string | null;
   guessedLetters: string[];
   revealedMask: string | null;
   foundWordIds: string[];
   quizAnswers: Record<string, string>;
+  foundSelections?: Record<string, { start: GameCell; end: GameCell }> | null;
 }
 
 export interface GameResult {
@@ -441,19 +486,20 @@ export interface GameResult {
 
 export interface GameSession {
   id: string;
-  gameType: GameType | string;
-  mode: GameMode | string;
+  gameType: GameType;
+  mode: GameMode;
   levelId: string | null;
-  status: 'IN_PROGRESS' | 'COMPLETED' | 'FAILED' | 'ABANDONED' | string;
+  status: 'ACTIVE' | 'COMPLETED' | 'FAILED' | 'EXPIRED' | 'ABANDONED';
   activity: PublicActivity;
   progress: GameProgress;
   result: GameResult | null;
   startedAt: string;
-  expiresAt: string;
+  expiresAt: string | null;
 }
 
 export interface GameSessionList {
   items: GameSession[];
+  nextCursor: string | null;
 }
 
 // ─── Privacidad, Consentimientos y Derechos ARCO ─────────────────────────────
