@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { BottomNav } from '@/components/layout/BottomNav';
+import { learningService } from '@/lib/api';
 
 export default function AppLayout({
   children,
@@ -11,11 +12,45 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+  const [navState, setNavState] = React.useState({
+    userName: 'Estudiante',
+    xp: 0,
+    energy: 4,
+    maxEnergy: 4,
+  });
+
+  React.useEffect(() => {
+    let active = true;
+    learningService
+      .getHome()
+      .then((home) => {
+        if (!active) return;
+        setNavState({
+          userName: home.user?.name || 'Estudiante',
+          xp: home.xp?.totalXp ?? 0,
+          energy: home.energy?.current ?? 4,
+          maxEnergy: home.energy?.maximum ?? 4,
+        });
+      })
+      .catch(() => {
+        // Silencioso en layout: cada vista maneja sus estados de error o redirección
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
       {/* 1. Barra de Navegación Superior fija */}
-      <Navbar onMenuToggle={() => setIsMobileMenuOpen((prev) => !prev)} />
+      <Navbar
+        userName={navState.userName}
+        xp={navState.xp}
+        energy={navState.energy}
+        maxEnergy={navState.maxEnergy}
+        onMenuToggle={() => setIsMobileMenuOpen((prev) => !prev)}
+      />
 
       {/* 2. Cuerpo Principal (Sidebar + Área de Contenido) */}
       <div className="flex-1 flex w-full">

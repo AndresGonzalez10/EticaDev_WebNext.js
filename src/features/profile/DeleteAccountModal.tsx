@@ -6,21 +6,23 @@ import { Modal } from '@/components/ui/Modal';
 export interface DeleteAccountModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfirmDelete: (password: string) => void;
+  onConfirmDelete: (password: string) => void | Promise<void>;
 }
 
 export function DeleteAccountModal({ isOpen, onClose, onConfirmDelete }: DeleteAccountModalProps) {
   const [password, setPassword] = React.useState('');
   const [understood, setUnderstood] = React.useState(false);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [error, setError] = React.useState('');
 
   React.useEffect(() => {
     setPassword('');
     setUnderstood(false);
+    setIsSubmitting(false);
     setError('');
   }, [isOpen]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!password) {
       setError('Debes ingresar tu contraseña actual para confirmar.');
@@ -31,10 +33,18 @@ export function DeleteAccountModal({ isOpen, onClose, onConfirmDelete }: DeleteA
       return;
     }
 
-    onConfirmDelete(password);
+    setIsSubmitting(true);
+    setError('');
+    try {
+      await onConfirmDelete(password);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo procesar la eliminación.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const canConfirm = password.length > 0 && understood;
+  const canConfirm = password.length > 0 && understood && !isSubmitting;
 
   return (
     <Modal

@@ -2,75 +2,124 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { TapiMascotWeb } from '@/components/mascot/TapiMascotWeb';
+import { SystemStateView } from '@/components/education/SystemStateView';
+import { ApiClientError, learningService } from '@/lib/api';
+import type { LessonDetail } from '@/types/api';
 
 export default function LeccionIntroPage() {
   const params = useParams();
-  const leccionId = params?.leccionId || '1';
+  const router = useRouter();
+  const leccionId = (params?.leccionId as string) || '';
+
+  const [lesson, setLesson] = React.useState<LessonDetail | null>(null);
+  const [loading, setLoading] = React.useState(true);
+  const [errorState, setErrorState] = React.useState<'none' | 'locked' | 'connection'>('none');
+
+  const loadLesson = React.useCallback(async () => {
+    if (!leccionId) return;
+    setLoading(true);
+    setErrorState('none');
+    try {
+      const data = await learningService.getLessonDetail(leccionId);
+      setLesson(data);
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        if (err.isUnauthorized) {
+          router.push('/login');
+          return;
+        }
+        if (err.isContentLocked) {
+          setErrorState('locked');
+          return;
+        }
+      }
+      setErrorState('connection');
+    } finally {
+      setLoading(false);
+    }
+  }, [leccionId, router]);
+
+  React.useEffect(() => {
+    loadLesson();
+  }, [loadLesson]);
+
+  if (loading) {
+    return (
+      <div className="w-full py-10">
+        <SystemStateView state="preparing_activity" />
+      </div>
+    );
+  }
+
+  if (errorState === 'locked') {
+    return (
+      <div className="w-full py-10">
+        <SystemStateView state="locked" />
+      </div>
+    );
+  }
+
+  if (errorState === 'connection' || !lesson) {
+    return (
+      <div className="w-full py-10">
+        <SystemStateView state="connection_error" onRetry={loadLesson} />
+      </div>
+    );
+  }
 
   return (
     <div className="w-full flex flex-col gap-6 pb-12">
-      {/* ─────────────────────────────────────────────────────────────
-          1. BREADCRUMB
-      ───────────────────────────────────────────────────────────── */}
+      {/* 1. BREADCRUMB */}
       <div className="flex items-center gap-2 text-xs font-medium text-text-secondary">
-        <Link href="/niveles/1" className="hover:text-text-primary transition-colors">
+        <Link href={`/niveles/${lesson.levelId}`} className="hover:text-text-primary transition-colors">
           Lecciones
         </Link>
         <span>&gt;</span>
         <span className="text-text-primary font-semibold">Introducción</span>
       </div>
 
-      {/* ─────────────────────────────────────────────────────────────
-          2. ENCABEZADO DE LA LECCIÓN
-      ───────────────────────────────────────────────────────────── */}
+      {/* 2. ENCABEZADO DE LA LECCIÓN */}
       <div className="flex flex-col gap-1.5">
         <span className="text-xs font-black uppercase tracking-wider text-primary-dark">
-          Lección {leccionId} • Fundamentos éticos
+          Lección {lesson.position} • Versión {lesson.version?.number ?? 1}
         </span>
         <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-text-primary tracking-tight">
-          ¿Qué es la ética en el desarrollo de software?
+          {lesson.title}
         </h1>
         <p className="text-xs sm:text-sm text-text-secondary font-medium">
           Aprende paso a paso, con actividades que refuerzan tu comprensión.
         </p>
       </div>
 
-      {/* ─────────────────────────────────────────────────────────────
-          3. TARJETA PRINCIPAL DE INTRODUCCIÓN (Figma Desktop)
-      ───────────────────────────────────────────────────────────── */}
+      {/* 3. TARJETA PRINCIPAL DE INTRODUCCIÓN */}
       <div className="w-full rounded-3xl bg-surface border border-border shadow-card p-7 sm:p-10 lg:p-12 relative overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8 mt-2">
-        {/* Decoración de fondo suave */}
         <div className="absolute right-0 bottom-0 w-96 h-96 bg-soft-green/50 rounded-full blur-2xl pointer-events-none -mr-20 -mb-20" />
 
-        {/* Lado izquierdo: Objetivos e información */}
         <div className="flex flex-col items-start gap-5 max-w-lg z-10">
           <div>
             <span className="text-xs font-black uppercase tracking-wider text-primary-dark">
               En esta actividad
             </span>
             <h2 className="text-xl sm:text-2xl font-black text-text-primary mt-1.5 leading-snug">
-              ¿Qué es la ética en el desarrollo de software?
+              {lesson.title}
             </h2>
             <p className="text-xs sm:text-sm text-text-secondary mt-2 leading-relaxed">
-              Comprende la ética en el desarrollo de software y su impacto en las personas.
+              Revisa las {lesson.sections?.length || 3} secciones teóricas y responde la actividad final para consolidar tu aprendizaje.
             </p>
           </div>
 
-          {/* Lista de características y recompensas */}
           <div className="flex flex-col gap-3.5 my-2">
-            {/* 1. Tiempo */}
             <div className="flex items-center gap-3 text-xs sm:text-sm font-semibold text-text-primary">
               <div className="w-8 h-8 rounded-full bg-soft-green text-primary flex items-center justify-center shrink-0">
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
-              <span>5 min aprox.</span>
+              <span>{lesson.estimatedMinutes} min aprox.</span>
             </div>
 
-            {/* 2. Formato */}
             <div className="flex items-center gap-3 text-xs sm:text-sm font-semibold text-text-primary">
               <div className="w-8 h-8 rounded-full bg-soft-green text-primary flex items-center justify-center shrink-0">
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -80,7 +129,6 @@ export default function LeccionIntroPage() {
               <span>Contenido guiado</span>
             </div>
 
-            {/* 3. XP */}
             <div className="flex items-center gap-3 text-xs sm:text-sm font-semibold text-text-primary">
               <div className="w-8 h-8 rounded-full bg-soft-green text-primary flex items-center justify-center shrink-0">
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -90,7 +138,6 @@ export default function LeccionIntroPage() {
               <span>+100 XP primera vez</span>
             </div>
 
-            {/* 4. Regla de Energía */}
             <div className="flex items-center gap-3 text-xs sm:text-sm font-semibold text-text-primary">
               <div className="w-8 h-8 rounded-full bg-soft-green text-primary flex items-center justify-center shrink-0">
                 <svg className="w-4 h-4 fill-current text-primary" viewBox="0 0 24 24">
@@ -101,9 +148,8 @@ export default function LeccionIntroPage() {
             </div>
           </div>
 
-          {/* Botón de Empezar */}
           <Link
-            href={`/lecciones/${leccionId}/contenido/1`}
+            href={`/lecciones/${lesson.id}/contenido/1`}
             className="h-12 px-8 rounded-full bg-text-primary text-white font-semibold text-sm hover:bg-black active:scale-[0.98] transition-all flex items-center gap-2.5 shadow-sm mt-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <span>Empezar lección</span>
@@ -113,19 +159,13 @@ export default function LeccionIntroPage() {
           </Link>
         </div>
 
-        {/* Lado derecho: Tapi con bocadillo motivacional */}
         <div className="relative flex flex-col items-center lg:items-end justify-center z-10 shrink-0">
-          {/* Bocadillo de diálogo */}
           <div className="bg-soft-green border border-primary/20 text-primary-dark font-bold text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow-xs mb-3 relative max-w-[200px] text-center">
             Vamos a comenzar con lo básico
-            {/* Pico del bocadillo */}
-            <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-soft-green border-r border-b border-primary/20 rotate-45" />
+            <div className="w-3 h-3 bg-soft-green border-b border-r border-primary/20 rotate-45 absolute -bottom-1.5 left-1/2 -translate-x-1/2" />
           </div>
 
-          {/* Tapi saludando */}
-          <div className="relative -mb-4 lg:-mr-4">
-            <TapiMascotWeb mood="saludando" size={220} priority animate />
-          </div>
+          <TapiMascotWeb mood="saludando" size={220} priority animate />
         </div>
       </div>
     </div>

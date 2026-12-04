@@ -4,6 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { ApiClientError, authService, profileService } from '@/lib/api';
 
 export default function EliminarCuentaPage() {
   const router = useRouter();
@@ -13,9 +14,9 @@ export default function EliminarCuentaPage() {
   const [error, setError] = React.useState('');
   const [isDeleting, setIsDeleting] = React.useState(false);
 
-  const canSubmit = password.length > 0 && understood;
+  const canSubmit = password.length > 0 && understood && !isDeleting;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!password) {
       setError('Debes ingresar tu contraseña actual para solicitar la eliminación.');
@@ -27,10 +28,23 @@ export default function EliminarCuentaPage() {
     }
 
     setIsDeleting(true);
-    setTimeout(() => {
-      // Simula redirección tras eliminación
+    setError('');
+    try {
+      await profileService.requestAccountDeletion({
+        currentPassword: password,
+        acknowledgedConsequences: true,
+      });
+      await authService.logout();
       router.push('/login');
-    }, 1500);
+      router.refresh();
+    } catch (err) {
+      setError(
+        err instanceof ApiClientError
+          ? err.message
+          : 'No se pudo procesar la eliminación de la cuenta.'
+      );
+      setIsDeleting(false);
+    }
   };
 
   return (

@@ -7,19 +7,11 @@ import { ScopeSelectionView, GameType } from '@/features/games/ScopeSelectionVie
 function SelectionContent() {
   const searchParams = useSearchParams();
   const tipoParam = searchParams.get('tipo') as GameType;
-  const vacioParam = searchParams.get('vacio') === 'true';
 
   const validTypes: GameType[] = ['quiz', 'sopa', 'ahorcado'];
   const gameType: GameType = validTypes.includes(tipoParam) ? tipoParam : 'quiz';
 
-  return (
-    <ScopeSelectionView
-      gameType={gameType}
-      hasCompletedLessons={!vacioParam}
-      completedLessonsCount={1}
-      availableLevel={1}
-    />
-  );
+  return <ScopeSelectionView gameType={gameType} />;
 }
 
 export default function JuegosSeleccionPage() {

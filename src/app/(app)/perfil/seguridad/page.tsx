@@ -4,6 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { ApiClientError, profileService } from '@/lib/api';
 
 export default function CambiarContrasenaPage() {
   const router = useRouter();
@@ -18,22 +19,23 @@ export default function CambiarContrasenaPage() {
 
   const [error, setError] = React.useState('');
   const [isSuccess, setIsSuccess] = React.useState(false);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
 
-  // Validaciones
-  const hasMinLength = newPassword.length >= 8;
+  // Validaciones (el contrato exige mínimo 12 caracteres)
+  const hasMinLength = newPassword.length >= 12;
   const hasNumberOrSymbol = /[\d!@#$%^&*(),.?":{}|<>]/.test(newPassword);
   const passwordsMatch = newPassword.length > 0 && newPassword === confirmPassword;
 
-  const canSubmit = currentPassword.length > 0 && hasMinLength && hasNumberOrSymbol && passwordsMatch;
+  const canSubmit = currentPassword.length > 0 && hasMinLength && hasNumberOrSymbol && passwordsMatch && !isSubmitting;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentPassword) {
       setError('Debes ingresar tu contraseña actual.');
       return;
     }
     if (!hasMinLength) {
-      setError('La nueva contraseña debe tener al menos 8 caracteres.');
+      setError('La nueva contraseña debe tener al menos 12 caracteres.');
       return;
     }
     if (!hasNumberOrSymbol) {
@@ -45,11 +47,26 @@ export default function CambiarContrasenaPage() {
       return;
     }
 
+    setIsSubmitting(true);
     setError('');
-    setIsSuccess(true);
-    setTimeout(() => {
-      router.push('/perfil');
-    }, 1200);
+    try {
+      await profileService.changePassword({
+        currentPassword,
+        newPassword,
+      });
+      setIsSuccess(true);
+      setTimeout(() => {
+        router.push('/perfil');
+      }, 1000);
+    } catch (err) {
+      setError(
+        err instanceof ApiClientError
+          ? err.message
+          : 'No se pudo actualizar la contraseña.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

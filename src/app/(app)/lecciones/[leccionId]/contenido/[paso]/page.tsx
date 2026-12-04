@@ -4,106 +4,92 @@ import * as React from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { TapiMascotWeb } from '@/components/mascot/TapiMascotWeb';
+import { SystemStateView } from '@/components/education/SystemStateView';
+import { ApiClientError, learningService } from '@/lib/api';
+import type { LessonDetail } from '@/types/api';
+import type { TapiMood } from '@/types/design';
 
-interface StepContent {
-  stepNumber: number;
-  headerTitle: string;
-  headerSubtitle: string;
-  tapiTitle: string;
-  tapiMood: 'explicando' | 'pensando' | 'saludando';
-  blocks: Array<{
-    title: string;
-    description: string;
-  }>;
-}
-
-const stepsData: Record<number, StepContent> = {
-  1: {
-    stepNumber: 1,
-    headerTitle: '¿Qué es la ética?',
-    headerSubtitle: 'Comprende el concepto que guía nuestras decisiones.',
-    tapiTitle: 'Aprende con calma, cada idea importa.',
-    tapiMood: 'explicando',
-    blocks: [
-      {
-        title: 'Actuar con responsabilidad',
-        description:
-          'La ética ayuda a distinguir qué decisiones son justas, responsables y respetuosas al desarrollar software.',
-      },
-      {
-        title: 'Más allá del código',
-        description:
-          'Las soluciones tecnológicas pueden afectar la privacidad, la seguridad y las oportunidades de las personas.',
-      },
-      {
-        title: 'Una buena práctica',
-        description:
-          'Pensar en las consecuencias antes de implementar una función es parte del trabajo profesional.',
-      },
-    ],
-  },
-  2: {
-    stepNumber: 2,
-    headerTitle: 'Ejemplos de la vida',
-    headerSubtitle: 'Una decisión cotidiana puede afectar a otras personas.',
-    tapiTitle: 'Aprende con calma, cada idea importa.',
-    tapiMood: 'pensando',
-    blocks: [
-      {
-        title: 'Una aplicación que utiliza datos',
-        description:
-          'Imagina una aplicación que recopila información de usuarios para ofrecer un mejor servicio.',
-      },
-      {
-        title: 'Preguntas necesarias',
-        description:
-          '¿Es realmente necesario obtener esos datos? ¿Cómo se resguardan? ¿Se cuenta con consentimiento?',
-      },
-      {
-        title: 'Decidir con ética',
-        description:
-          'Diseña para ofrecer valor sin comprometer la privacidad de quienes usan la aplicación.',
-      },
-    ],
-  },
-  3: {
-    stepNumber: 3,
-    headerTitle: 'Lo más importante',
-    headerSubtitle: 'Repasa las ideas principales antes de la actividad.',
-    tapiTitle: '¡Ya casi terminas!',
-    tapiMood: 'saludando',
-    blocks: [
-      {
-        title: 'Decisiones responsables',
-        description:
-          'La ética guía decisiones responsables en cada etapa del desarrollo.',
-      },
-      {
-        title: 'Personas y organizaciones',
-        description:
-          'El software puede producir consecuencias para la sociedad, no solo para el equipo técnico.',
-      },
-      {
-        title: 'Privacidad desde el diseño',
-        description:
-          'La seguridad y los derechos deben considerarse desde el inicio.',
-      },
-    ],
-  },
+const MOOD_BY_STEP: Record<number, { title: string; mood: TapiMood }> = {
+  1: { title: 'Aprende con calma, cada idea importa.', mood: 'explicando' },
+  2: { title: 'Analiza cómo impacta en la vida real.', mood: 'pensando' },
+  3: { title: '¡Ya casi terminas!', mood: 'saludando' },
 };
 
 export default function ContenidoPasoPage() {
   const params = useParams();
   const router = useRouter();
 
-  const leccionId = params?.leccionId || '1';
+  const leccionId = (params?.leccionId as string) || '';
   const pasoParam = parseInt((params?.paso as string) || '1', 10);
-  const currentStep = pasoParam >= 1 && pasoParam <= 3 ? pasoParam : 1;
 
-  const content = stepsData[currentStep] || stepsData[1];
+  const [lesson, setLesson] = React.useState<LessonDetail | null>(null);
+  const [loading, setLoading] = React.useState(true);
+  const [errorState, setErrorState] = React.useState<'none' | 'locked' | 'connection'>('none');
+
+  const loadLesson = React.useCallback(async () => {
+    if (!leccionId) return;
+    setLoading(true);
+    setErrorState('none');
+    try {
+      const data = await learningService.getLessonDetail(leccionId);
+      setLesson(data);
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        if (err.isUnauthorized) {
+          router.push('/login');
+          return;
+        }
+        if (err.isContentLocked) {
+          setErrorState('locked');
+          return;
+        }
+      }
+      setErrorState('connection');
+    } finally {
+      setLoading(false);
+    }
+  }, [leccionId, router]);
+
+  React.useEffect(() => {
+    loadLesson();
+  }, [loadLesson]);
+
+  if (loading) {
+    return (
+      <div className="w-full py-10">
+        <SystemStateView state="preparing_activity" />
+      </div>
+    );
+  }
+
+  if (errorState === 'locked') {
+    return (
+      <div className="w-full py-10">
+        <SystemStateView state="locked" />
+      </div>
+    );
+  }
+
+  if (errorState === 'connection' || !lesson) {
+    return (
+      <div className="w-full py-10">
+        <SystemStateView state="connection_error" onRetry={loadLesson} />
+      </div>
+    );
+  }
+
+  const sections = [...(lesson.sections || [])].sort((a, b) => a.position - b.position);
+  const totalSteps = Math.max(sections.length, 1);
+  const currentStep = pasoParam >= 1 && pasoParam <= totalSteps ? pasoParam : 1;
+  const activeSection = sections[currentStep - 1];
+  const progressPercent = Math.round((currentStep / totalSteps) * 100);
+  const tapiMeta = MOOD_BY_STEP[currentStep] || {
+    title: '¡Sigue adelante!',
+    mood: 'explicando' as TapiMood,
+  };
 
   const handleNext = () => {
-    if (currentStep < 3) {
+    if (currentStep < totalSteps) {
       router.push(`/lecciones/${leccionId}/contenido/${currentStep + 1}`);
     } else {
       router.push(`/lecciones/${leccionId}/actividad`);
@@ -118,74 +104,80 @@ export default function ContenidoPasoPage() {
     }
   };
 
-  const progressPercentages = { 1: 33, 2: 66, 3: 100 };
-
   return (
     <div className="w-full flex flex-col gap-6 pb-12">
-      {/* ─────────────────────────────────────────────────────────────
-          1. BREADCRUMB
-      ───────────────────────────────────────────────────────────── */}
+      {/* 1. BREADCRUMB */}
       <div className="flex items-center gap-2 text-xs font-medium text-text-secondary">
         <Link href={`/lecciones/${leccionId}`} className="hover:text-text-primary transition-colors">
           Lecciones
         </Link>
         <span>&gt;</span>
         <span className="text-text-primary font-semibold">
-          Contenido {currentStep}/3
+          Contenido {currentStep}/{totalSteps}
         </span>
       </div>
 
-      {/* ─────────────────────────────────────────────────────────────
-          2. ENCABEZADO DE LA PARTE
-      ───────────────────────────────────────────────────────────── */}
+      {/* 2. ENCABEZADO DE LA PARTE */}
       <div className="flex flex-col gap-1">
         <span className="text-xs font-black uppercase tracking-wider text-primary-dark">
-          NIVEL 1 • LECCIÓN {leccionId} • {currentStep}/3
+          LECCIÓN {lesson.position} • {currentStep}/{totalSteps}
         </span>
         <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-text-primary tracking-tight">
-          {content.headerTitle}
+          {activeSection?.title || lesson.title}
         </h1>
         <p className="text-xs sm:text-sm text-text-secondary font-medium">
-          {content.headerSubtitle}
+          {lesson.title}
         </p>
       </div>
 
-      {/* ─────────────────────────────────────────────────────────────
-          3. CONTENIDO EN 2 COLUMNAS (Área de lectura + Consejo de Tapi)
-      ───────────────────────────────────────────────────────────── */}
+      {/* 3. CONTENIDO EN 2 COLUMNAS */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch mt-1">
-        {/* ──────── COLUMNA IZQUIERDA: Tarjeta de Lectura (7 de 12) ──────── */}
         <div className="lg:col-span-8 bg-surface rounded-3xl border border-border shadow-card p-6 sm:p-9 flex flex-col justify-between">
           <div>
-            {/* Barra de progreso de lectura superior */}
             <div className="p-3 px-4 rounded-2xl bg-soft-green/60 border border-primary/20 flex items-center justify-between gap-4 mb-8">
               <span className="text-xs font-bold text-primary-dark shrink-0">
-                Parte {currentStep} de 3
+                Parte {currentStep} de {totalSteps}
               </span>
               <div className="w-full max-w-sm h-2 bg-border rounded-full overflow-hidden">
                 <div
                   className="h-full bg-primary rounded-full transition-all duration-300"
-                  style={{ width: `${progressPercentages[currentStep as 1 | 2 | 3]}%` }}
+                  style={{ width: `${progressPercent}%` }}
                 />
               </div>
             </div>
 
-            {/* Bloques de Concepto */}
-            <div className="flex flex-col gap-7">
-              {content.blocks.map((block, index) => (
-                <div key={index} className="flex flex-col gap-1.5">
+            {activeSection ? (
+              <div className="flex flex-col gap-6">
+                <div className="flex flex-col gap-2">
                   <h2 className="text-base sm:text-lg font-bold text-text-primary tracking-tight">
-                    {block.title}
+                    {activeSection.title}
                   </h2>
-                  <p className="text-xs sm:text-sm text-text-secondary leading-relaxed font-medium">
-                    {block.description}
+                  <p className="text-xs sm:text-sm text-text-secondary leading-relaxed font-medium whitespace-pre-line">
+                    {activeSection.body}
                   </p>
                 </div>
-              ))}
-            </div>
+
+                {activeSection.bullets && activeSection.bullets.length > 0 && (
+                  <ul className="flex flex-col gap-3">
+                    {activeSection.bullets.map((bullet, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-start gap-2.5 text-xs sm:text-sm text-text-secondary leading-relaxed font-medium"
+                      >
+                        <span className="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0" />
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ) : (
+              <p className="text-sm text-text-secondary">
+                No hay contenido disponible para esta sección.
+              </p>
+            )}
           </div>
 
-          {/* Navegación Inferior */}
           <div className="flex items-center justify-between gap-4 pt-8 mt-6 border-t border-border">
             <button
               type="button"
@@ -200,7 +192,7 @@ export default function ContenidoPasoPage() {
               onClick={handleNext}
               className="h-12 px-7 rounded-full bg-text-primary text-white font-semibold text-xs sm:text-sm hover:bg-black active:scale-[0.98] transition-all flex items-center gap-2 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <span>{currentStep === 3 ? 'Ir a la actividad' : 'Continuar'}</span>
+              <span>{currentStep === totalSteps ? 'Ir a la actividad' : 'Continuar'}</span>
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
               </svg>
@@ -208,21 +200,20 @@ export default function ContenidoPasoPage() {
           </div>
         </div>
 
-        {/* ──────── COLUMNA DERECHA: Consejo de Tapi (4 de 12) ──────── */}
+        {/* COLUMNA DERECHA: Consejo de Tapi */}
         <div className="lg:col-span-4 bg-soft-green/60 border border-primary/20 rounded-3xl p-6 sm:p-8 flex flex-col justify-between items-center text-center">
           <div className="flex flex-col items-center gap-1.5 w-full">
             <span className="text-[11px] font-black uppercase tracking-wider text-primary-dark">
               Un consejo de Tapi
             </span>
             <h3 className="text-lg sm:text-xl font-black text-text-primary mt-1">
-              {content.tapiTitle}
+              {tapiMeta.title}
             </h3>
           </div>
 
-          {/* Ilustración de Tapi en círculo verde suave */}
           <div className="my-8 relative flex items-center justify-center">
             <div className="w-48 h-48 rounded-full bg-surface/70 border border-primary/20 flex items-center justify-center shadow-inner">
-              <TapiMascotWeb mood={content.tapiMood} size={160} animate />
+              <TapiMascotWeb mood={tapiMeta.mood} size={160} animate />
             </div>
           </div>
 

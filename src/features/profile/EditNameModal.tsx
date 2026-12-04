@@ -7,21 +7,23 @@ export interface EditNameModalProps {
   isOpen: boolean;
   onClose: () => void;
   currentName: string;
-  onSave: (newName: string) => void;
+  onSave: (newName: string) => void | Promise<void>;
 }
 
 export function EditNameModal({ isOpen, onClose, currentName, onSave }: EditNameModalProps) {
   const [name, setName] = React.useState(currentName);
   const [error, setError] = React.useState('');
+  const [isSaving, setIsSaving] = React.useState(false);
   const [isSuccess, setIsSuccess] = React.useState(false);
 
   React.useEffect(() => {
     setName(currentName);
     setError('');
+    setIsSaving(false);
     setIsSuccess(false);
   }, [currentName, isOpen]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) {
@@ -32,17 +34,25 @@ export function EditNameModal({ isOpen, onClose, currentName, onSave }: EditName
       setError('El nombre debe tener al menos 2 caracteres.');
       return;
     }
-    if (trimmed.length > 60) {
-      setError('El nombre no puede exceder 60 caracteres.');
+    if (trimmed.length > 120) {
+      setError('El nombre no puede exceder 120 caracteres.');
       return;
     }
 
-    onSave(trimmed);
-    setIsSuccess(true);
-    setTimeout(() => {
-      setIsSuccess(false);
-      onClose();
-    }, 600);
+    setIsSaving(true);
+    setError('');
+    try {
+      await onSave(trimmed);
+      setIsSuccess(true);
+      setTimeout(() => {
+        setIsSuccess(false);
+        onClose();
+      }, 600);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo actualizar el nombre.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (

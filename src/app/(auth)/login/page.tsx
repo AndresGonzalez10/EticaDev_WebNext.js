@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Input } from '@/components/ui/Input';
 import { TapiMascotWeb } from '@/components/mascot/TapiMascotWeb';
+import { ApiClientError, authService } from '@/lib/api';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -17,17 +18,34 @@ export default function LoginPage() {
     e.preventDefault();
     setError('');
 
-    if (!email.trim() || !password) {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !password) {
       setError('Por favor, ingresa tu correo y contraseña.');
       return;
     }
 
     setIsLoading(true);
-    // Simulación de navegación visual hacia /inicio para maquetado
-    setTimeout(() => {
+    try {
+      await authService.login({ email: trimmedEmail, password });
+
+      const params = new URLSearchParams(window.location.search);
+      const redirectTo = params.get('redirectTo');
+      const safeTarget =
+        redirectTo && redirectTo.startsWith('/') && !redirectTo.startsWith('//')
+          ? redirectTo
+          : '/inicio';
+
+      router.push(safeTarget);
+      router.refresh();
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        setError(err.message);
+      } else {
+        setError('No se pudo iniciar sesión. Intenta nuevamente.');
+      }
+    } finally {
       setIsLoading(false);
-      router.push('/inicio');
-    }, 400);
+    }
   };
 
   return (

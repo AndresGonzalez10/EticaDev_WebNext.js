@@ -4,14 +4,23 @@ import * as React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { ApiClientError, profileService } from '@/lib/api';
 
 export default function EditarNombrePage() {
   const router = useRouter();
-  const [name, setName] = React.useState('César');
+  const [name, setName] = React.useState('');
   const [error, setError] = React.useState('');
   const [isSaved, setIsSaved] = React.useState(false);
+  const [isSaving, setIsSaving] = React.useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  React.useEffect(() => {
+    profileService
+      .getMe()
+      .then((me) => setName(me.name))
+      .catch(() => {});
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) {
@@ -22,15 +31,29 @@ export default function EditarNombrePage() {
       setError('El nombre debe tener al menos 2 caracteres.');
       return;
     }
-    if (trimmed.length > 60) {
-      setError('El nombre no puede exceder 60 caracteres.');
+    if (trimmed.length > 120) {
+      setError('El nombre no puede exceder 120 caracteres.');
       return;
     }
 
-    setIsSaved(true);
-    setTimeout(() => {
-      router.push('/perfil');
-    }, 800);
+    setIsSaving(true);
+    setError('');
+    try {
+      await profileService.updateName({ name: trimmed });
+      setIsSaved(true);
+      setTimeout(() => {
+        router.push('/perfil');
+        router.refresh();
+      }, 700);
+    } catch (err) {
+      setError(
+        err instanceof ApiClientError
+          ? err.message
+          : 'No se pudo actualizar el nombre.'
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (

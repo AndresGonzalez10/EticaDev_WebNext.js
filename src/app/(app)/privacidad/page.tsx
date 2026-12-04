@@ -3,6 +3,8 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { ArcoRequestModal } from '@/features/legal/ArcoRequestModal';
+import { legalService } from '@/lib/api';
+import type { LegalDocumentResponse } from '@/types/api';
 
 const SECTIONS = [
   {
@@ -67,6 +69,22 @@ const SECTIONS = [
 export default function AvisoPrivacidadPage() {
   const [activeSection, setActiveSection] = React.useState('sec-01');
   const [isArcoModalOpen, setIsArcoModalOpen] = React.useState(false);
+  const [legalDoc, setLegalDoc] = React.useState<LegalDocumentResponse | null>(null);
+
+  React.useEffect(() => {
+    let active = true;
+    legalService
+      .getCurrentDocument('PRIVACY')
+      .then((doc) => {
+        if (active) setLegalDoc(doc);
+      })
+      .catch(() => {
+        // Si aún no hay documento publicado en el backend, se muestra el contenido base
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const scrollToSection = (id: string) => {
     setActiveSection(id);
@@ -145,12 +163,25 @@ export default function AvisoPrivacidadPage() {
               PRIVACIDAD DE TUS DATOS
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#17191B] mt-1">
-              Aviso de privacidad
+              {legalDoc?.title || 'Aviso de privacidad'}
             </h2>
             <p className="text-xs text-[#9CA3AF] mt-1.5 pb-6 border-b border-[#F0F1F2]">
-              Versión académica · Borrador por revisar antes de su publicación
+              {legalDoc
+                ? `Versión ${legalDoc.version} · Estado: ${legalDoc.estado}`
+                : 'Versión académica · Borrador por revisar antes de su publicación'}
             </p>
+            {legalDoc?.avisoAcademico && (
+              <p className="text-xs text-[#258B52] bg-[#ECF8F1] border border-[#35C575]/20 rounded-xl px-4 py-2.5 mt-4 font-medium">
+                {legalDoc.avisoAcademico}
+              </p>
+            )}
           </div>
+
+          {legalDoc?.content ? (
+            <div className="text-sm text-[#4B5563] leading-relaxed whitespace-pre-line">
+              {legalDoc.content}
+            </div>
+          ) : null}
 
           {/* Lista de Secciones */}
           <div className="flex flex-col gap-10">

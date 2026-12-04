@@ -4,7 +4,11 @@ import * as React from 'react';
 import Link from 'next/link';
 import { TapiMascotWeb } from '@/components/mascot/TapiMascotWeb';
 
-export type SystemStateType = 'out_of_energy' | 'connection_error' | 'preparing_activity';
+export type SystemStateType =
+  | 'out_of_energy'
+  | 'connection_error'
+  | 'preparing_activity'
+  | 'locked';
 
 interface StateItemConfig {
   category: string;
@@ -14,7 +18,7 @@ interface StateItemConfig {
   description: string;
   badgeText: string;
   tapiTitle: string;
-  tapiMood: 'durmiendo' | 'sin_conexion' | 'pensando';
+  tapiMood: 'durmiendo' | 'sin_conexion' | 'pensando' | 'bloqueado';
   buttonText: string;
   buttonHref?: string;
 }
@@ -59,7 +63,19 @@ const stateConfig: Record<SystemStateType, StateItemConfig> = {
     tapiTitle: '¡Preparando tu aprendizaje!',
     tapiMood: 'pensando',
     buttonText: 'Volver a lecciones',
-    buttonHref: '/niveles/1',
+    buttonHref: '/niveles',
+  },
+  locked: {
+    category: 'CONTENIDO BLOQUEADO',
+    mainTitle: 'Este contenido aún está bloqueado',
+    mainSubtitle: 'Completa las lecciones anteriores para desbloquearlo.',
+    innerTitle: 'Sigue tu ruta paso a paso',
+    description: 'El plan de estudios avanza en orden pedagógico para reforzar cada tema.',
+    badgeText: 'Completa el paso previo para avanzar',
+    tapiTitle: '¡Paso a paso se llega lejos!',
+    tapiMood: 'bloqueado',
+    buttonText: 'Volver a niveles',
+    buttonHref: '/niveles',
   },
 };
 

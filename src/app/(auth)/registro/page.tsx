@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Input } from '@/components/ui/Input';
 import { TapiMascotWeb } from '@/components/mascot/TapiMascotWeb';
+import { ApiClientError, authService, legalService } from '@/lib/api';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -17,22 +18,66 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = React.useState('');
   const [acceptedTerms, setAcceptedTerms] = React.useState(false);
 
+  const [termsVersionId, setTermsVersionId] = React.useState<string | null>(null);
+  const [privacyVersionId, setPrivacyVersionId] = React.useState<string | null>(null);
+  const [legalUnavailableMsg, setLegalUnavailableMsg] = React.useState('');
+
   const [isLoading, setIsLoading] = React.useState(false);
   const [error, setError] = React.useState('');
+
+  React.useEffect(() => {
+    let active = true;
+    async function loadLegalVersions() {
+      const [termsRes, privacyRes] = await Promise.allSettled([
+        legalService.getCurrentDocument('TERMS'),
+        legalService.getCurrentDocument('PRIVACY'),
+      ]);
+
+      if (!active) return;
+
+      if (termsRes.status === 'fulfilled') {
+        setTermsVersionId(termsRes.value.id);
+      }
+      if (privacyRes.status === 'fulfilled') {
+        setPrivacyVersionId(privacyRes.value.id);
+      }
+      if (termsRes.status === 'rejected' || privacyRes.status === 'rejected') {
+        setLegalUnavailableMsg(
+          'Los documentos legales vigentes aún no están publicados en el servidor.'
+        );
+      }
+    }
+    loadLegalVersions();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
-    // Validaciones básicas de maquetado
-    if (!name.trim() || !email.trim() || !age || !password || !confirmPassword) {
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+
+    if (!trimmedName || !trimmedEmail || !age || !password || !confirmPassword) {
       setError('Por favor, completa todos los campos.');
       return;
     }
 
+    if (trimmedName.length < 2 || trimmedName.length > 120) {
+      setError('El nombre debe tener entre 2 y 120 caracteres.');
+      return;
+    }
+
     const numAge = parseInt(age, 10);
-    if (isNaN(numAge) || numAge < 18) {
-      setError('Debes ser mayor de 18 años para registrarte conforme a los términos.');
+    if (isNaN(numAge) || numAge < 18 || numAge > 120) {
+      setError('Debes tener entre 18 y 120 años para registrarte conforme a los términos.');
+      return;
+    }
+
+    if (password.length < 12 || password.length > 128) {
+      setError('La contraseña debe tener al menos 12 caracteres.');
       return;
     }
 
@@ -46,12 +91,44 @@ export default function RegisterPage() {
       return;
     }
 
+    if (!termsVersionId || !privacyVersionId) {
+      setError(
+        legalUnavailableMsg ||
+          'No se pudieron obtener las versiones legales vigentes del servidor.'
+      );
+      return;
+    }
+
     setIsLoading(true);
-    // Simulación de navegación para maquetado
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      await authService.register({
+        name: trimmedName,
+        email: trimmedEmail,
+        age: numAge,
+        password,
+        legal: {
+          termsVersionId,
+          termsAccepted: true,
+          privacyNoticeVersionId: privacyVersionId,
+          privacyNoticeAcknowledged: true,
+          optionalConsents: [],
+        },
+      });
+
+      // Iniciar sesión automáticamente con la cuenta recién creada
+      await authService.login({ email: trimmedEmail, password });
       router.push('/inicio');
-    }, 400);
+      router.refresh();
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        const detailMsg = err.details?.map((d) => `${d.field}: ${d.reason}`).join(' · ');
+        setError(detailMsg ? `${err.message} (${detailMsg})` : err.message);
+      } else {
+        setError('No se pudo completar el registro. Intenta nuevamente.');
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (

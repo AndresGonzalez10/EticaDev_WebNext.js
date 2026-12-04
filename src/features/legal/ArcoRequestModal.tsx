@@ -2,33 +2,53 @@
 
 import * as React from 'react';
 import { Modal } from '@/components/ui/Modal';
+import { ApiClientError, profileService } from '@/lib/api';
+import type { ArcoRight } from '@/types/api';
 
 export interface ArcoRequestModalProps {
   isOpen: boolean;
   onClose: () => void;
+  defaultName?: string;
+  defaultEmail?: string;
 }
 
 export type ArcoType = 'acceso' | 'rectificacion' | 'cancelacion' | 'oposicion';
 
-export function ArcoRequestModal({ isOpen, onClose }: ArcoRequestModalProps) {
+const ARCO_RIGHT_MAP: Record<ArcoType, ArcoRight> = {
+  acceso: 'ACCESS',
+  rectificacion: 'RECTIFICATION',
+  cancelacion: 'CANCELLATION',
+  oposicion: 'OPPOSITION',
+};
+
+export function ArcoRequestModal({
+  isOpen,
+  onClose,
+  defaultName = '',
+  defaultEmail = '',
+}: ArcoRequestModalProps) {
   const [arcoType, setArcoType] = React.useState<ArcoType>('acceso');
-  const [fullName, setFullName] = React.useState('César');
-  const [email, setEmail] = React.useState('cesar.estudiante@eticadev.edu.mx');
+  const [fullName, setFullName] = React.useState(defaultName);
+  const [email, setEmail] = React.useState(defaultEmail);
   const [description, setDescription] = React.useState('');
   const [isConfirmed, setIsConfirmed] = React.useState(false);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [error, setError] = React.useState('');
   const [folioNumber, setFolioNumber] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     if (isOpen) {
+      if (defaultName) setFullName(defaultName);
+      if (defaultEmail) setEmail(defaultEmail);
       setDescription('');
       setIsConfirmed(false);
+      setIsSubmitting(false);
       setError('');
       setFolioNumber(null);
     }
-  }, [isOpen]);
+  }, [isOpen, defaultName, defaultEmail]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName.trim()) {
       setError('Debes ingresar tu nombre completo.');
@@ -47,10 +67,23 @@ export function ArcoRequestModal({ isOpen, onClose }: ArcoRequestModalProps) {
       return;
     }
 
-    // Generar folio de seguimiento único
-    const folio = `ARCO-${Date.now().toString().slice(-6)}`;
-    setFolioNumber(folio);
+    setIsSubmitting(true);
     setError('');
+    try {
+      const receipt = await profileService.createArcoRequest({
+        right: ARCO_RIGHT_MAP[arcoType],
+        reasonCode: 'USER_REQUEST',
+      });
+      setFolioNumber(receipt.folio);
+    } catch (err) {
+      setError(
+        err instanceof ApiClientError
+          ? err.message
+          : 'No pudimos registrar tu solicitud ARCO en este momento.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
