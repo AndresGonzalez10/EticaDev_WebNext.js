@@ -80,8 +80,9 @@ paths:
       - Documentos legales
       summary: Leer la versión publicada actual de Términos o Aviso de Privacidad
       operationId: getCurrentLegalDocument
-      description: Solo documentos publicados; rechazar documentos en estado borrador. No equiparar lectura
-        del aviso con consentimiento.
+      description: En prod, solo documentos aprobados; en local/academic-demo se permiten documentos
+        1.0.0-demo con estado DEMO y aviso académico visible. Rechazar borradores. La lectura
+        del aviso no equivale a consentimiento.
       security: []
       parameters:
       - name: type
@@ -131,8 +132,16 @@ paths:
       operationId: registerUser
       description: 'POST atómico: usuario + hash Argon2id + aceptación de Términos + lectura del Aviso
         + decisión de consentimientos opcionales existentes. Sin login automático; correo y edad se bloquean
-        en Perfil. Confirmación de contraseña solo en UI.'
+        en Perfil. Confirmación de contraseña solo en UI. En academic-demo se exige el código
+        temporal introducido por el participante, nunca incluido en el bundle.'
       security: []
+      parameters:
+      - name: X-Demo-Access-Code
+        in: header
+        required: false
+        description: Obligatorio solo en academic-demo; se introduce en tiempo de uso.
+        schema:
+          type: string
       requestBody:
         required: true
         content:
@@ -161,6 +170,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '409':
           $ref: '#/components/responses/Conflict'
+        '403':
+          description: Código de demostración incorrecto o ausente (solo academic-demo).
         '429':
           $ref: '#/components/responses/RateLimited'
   /auth/login:
@@ -704,6 +715,39 @@ paths:
           $ref: '#/components/responses/Unprocessable'
         '429':
           $ref: '#/components/responses/RateLimited'
+  /evaluations/reveal:
+    post:
+      tags:
+      - Evaluaciones
+      summary: Revelar en vivo el estado del ahorcado sin consumir el intento
+      operationId: revealHangmanLetter
+      description: 'Consulta de solo lectura usada por el cliente durante un ahorcado: recalcula
+        la máscara revelada y los fallos restantes a partir de las letras adivinadas. No expone
+        la palabra objetivo, no consume el token ni otorga puntuación; el cierre del intento
+        sigue correspondiendo a /evaluations/submit.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HangmanRevealRequest'
+      responses:
+        '200':
+          description: Solicitud atendida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HangmanReveal'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /evaluations/attempts:
     get:
       tags:
@@ -929,7 +973,7 @@ paths:
       - Juegos de repaso
       summary: Registrar acción de juego y evaluar progreso
       operationId: submitReviewGameAction
-      description: QUIZ_CHOICE, WORD_FOUND o LETTER_GUESS según juego. Spring Boot valida la jugada, reloj
+      description: QUIZ_CHOICE, WORD_FOUND, FINISH_WORD_SEARCH, LETTER_GUESS o NEXT_WORD según juego. Spring Boot valida la jugada, reloj
         y soluciones; al terminar otorga como máximo +20 XP por primera victoria del mismo tipo/ámbito
         (propuesta de unicidad sujeta a aprobación). No confiar en conteo cliente, no gastar energía.
         Evitar replays mediante acción idempotente/estado transaccional.
@@ -2038,6 +2082,10 @@ components:
           type: string
         label:
           type: string
+        word:
+          type: string
+        hint:
+          type: string
     WordGrid:
       type: object
       additionalProperties: false
@@ -2047,6 +2095,13 @@ components:
       - targetWords
       - requiredWords
       properties:
+        minCorrect:
+          type: integer
+          minimum: 1
+        words:
+          type: array
+          items:
+            $ref: '#/components/schemas/WordTarget'
         type:
           type: string
           const: WORD_SEARCH
@@ -2092,6 +2147,9 @@ components:
       - type
       - questions
       properties:
+        minCorrect:
+          type: integer
+          minimum: 1
         type:
           type: string
           const: QUIZ
@@ -2107,6 +2165,9 @@ components:
       - type
       - puzzles
       properties:
+        minCorrect:
+          type: integer
+          minimum: 1
         type:
           type: string
           const: HANGMAN
@@ -2282,6 +2343,47 @@ components:
           items:
             $ref: '#/components/schemas/ActivityAnswer'
           minItems: 1
+    HangmanRevealRequest:
+      type: object
+      additionalProperties: false
+      description: Consulta de solo lectura del estado en vivo del ahorcado durante una evaluación.
+        No consume el token ni otorga puntuación.
+      required:
+      - assessmentToken
+      - itemId
+      - guessedLetters
+      properties:
+        assessmentToken:
+          type: string
+        itemId:
+          type: string
+        guessedLetters:
+          type: array
+          items:
+            type: string
+    HangmanReveal:
+      type: object
+      additionalProperties: false
+      required:
+      - itemId
+      - revealedMask
+      - mistakesRemaining
+      - finished
+      - won
+      properties:
+        itemId:
+          type: string
+        revealedMask:
+          type: string
+          description: Máscara con las letras ya reveladas; los caracteres aún ocultos no exponen
+            la palabra objetivo.
+        mistakesRemaining:
+          type: integer
+          minimum: 0
+        finished:
+          type: boolean
+        won:
+          type: boolean
     BadgeAward:
       type: object
       additionalProperties: false
@@ -2493,28 +2595,47 @@ components:
       required:
       - type
       - wordId
-      - startRow
-      - startCol
-      - endRow
-      - endCol
+      - start
+      - end
       properties:
         type:
           type: string
           const: WORD_FOUND
         wordId:
           type: string
-        startRow:
+        start:
+          $ref: '#/components/schemas/GameCell'
+        end:
+          $ref: '#/components/schemas/GameCell'
+    GameCell:
+      type: object
+      additionalProperties: false
+      required: [row, col]
+      properties:
+        row:
           type: integer
           minimum: 0
-        startCol:
+        col:
           type: integer
           minimum: 0
-        endRow:
-          type: integer
-          minimum: 0
-        endCol:
-          type: integer
-          minimum: 0
+    FinishWordSearchAction:
+      type: object
+      additionalProperties: false
+      required: [type]
+      properties:
+        type:
+          type: string
+          const: FINISH_WORD_SEARCH
+    NextWordAction:
+      type: object
+      additionalProperties: false
+      required: [type, puzzleId]
+      properties:
+        type:
+          type: string
+          const: NEXT_WORD
+        puzzleId:
+          type: string
     HangmanGameAction:
       type: object
       additionalProperties: false
@@ -2531,18 +2652,23 @@ components:
         letter:
           type: string
           minLength: 1
-          maxLength: 2
+          maxLength: 1
+          pattern: '^[A-Za-zÑñ]$'
     GameAction:
       oneOf:
       - $ref: '#/components/schemas/QuizGameAction'
       - $ref: '#/components/schemas/WordSearchGameAction'
       - $ref: '#/components/schemas/HangmanGameAction'
+      - $ref: '#/components/schemas/FinishWordSearchAction'
+      - $ref: '#/components/schemas/NextWordAction'
       discriminator:
         propertyName: type
         mapping:
           QUIZ_CHOICE: '#/components/schemas/QuizGameAction'
           WORD_FOUND: '#/components/schemas/WordSearchGameAction'
           LETTER_GUESS: '#/components/schemas/HangmanGameAction'
+          FINISH_WORD_SEARCH: '#/components/schemas/FinishWordSearchAction'
+          NEXT_WORD: '#/components/schemas/NextWordAction'
     GameActionRequest:
       type: object
       additionalProperties: false
@@ -2656,6 +2782,16 @@ components:
               additionalProperties:
                 type: string
               description: Elecciones del propio usuario para poder reanudar, sin respuesta correcta.
+            foundSelections:
+              type: [object, 'null']
+              additionalProperties:
+                type: object
+                required: [start, end]
+                properties:
+                  start:
+                    $ref: '#/components/schemas/GameCell'
+                  end:
+                    $ref: '#/components/schemas/GameCell'
         result:
           oneOf:
           - $ref: '#/components/schemas/GameResult'
