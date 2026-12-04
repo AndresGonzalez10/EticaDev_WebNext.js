@@ -36,7 +36,7 @@ function AhorcadoGameContent() {
     const mode: GameMode = modo?.toUpperCase() === 'LEVEL' || nivel ? 'LEVEL' : 'GENERAL';
     try {
       const created = await gamesService.startSession({
-        gameType: 'AHORCADO',
+        gameType: 'HANGMAN',
         mode,
         levelId: mode === 'LEVEL' ? nivel : null,
       });
@@ -147,12 +147,33 @@ function AhorcadoGameContent() {
     .replace(/\s+/g, '')
     .split('');
 
+  const wordFinished =
+    Boolean(progress?.revealedMask && !progress.revealedMask.includes('_')) ||
+    progress?.mistakesRemaining === 0;
+  const lastWord =
+    (progress?.completedItems ?? 0) + 1 >= (progress?.totalItems ?? puzzles.length);
+
   const handleGuess = async (letter: string) => {
-    if (guessedSet.has(letter) || submitting) return;
+    if (guessedSet.has(letter) || submitting || wordFinished) return;
     setSubmitting(true);
     try {
       const updated = await gamesService.sendAction(session.id, {
-        action: { type: 'LETTER_GUESS', letter },
+        action: { type: 'LETTER_GUESS', puzzleId: currentPuzzle.id, letter },
+      });
+      setSession(updated);
+    } catch {
+      setErrorState(true);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleNextWord = async () => {
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      const updated = await gamesService.sendAction(session.id, {
+        action: { type: 'NEXT_WORD', puzzleId: currentPuzzle.id },
       });
       setSession(updated);
     } catch {
@@ -212,7 +233,7 @@ function AhorcadoGameContent() {
                   <button
                     key={letter}
                     type="button"
-                    disabled={used || submitting}
+                    disabled={used || submitting || wordFinished}
                     onClick={() => handleGuess(letter)}
                     className={`w-8 h-10 sm:w-10 sm:h-11 rounded-xl text-xs sm:text-sm font-bold transition-all ${
                       used
@@ -227,6 +248,28 @@ function AhorcadoGameContent() {
             </div>
           ))}
         </div>
+
+        {/* Resultado de la palabra actual */}
+        {wordFinished && (
+          <div className="w-full max-w-xl flex flex-col items-center gap-4 pt-6 border-t border-[#F0F1F2]">
+            <p className="text-base sm:text-lg font-bold text-[#17191B] text-center">
+              {progress?.mistakesRemaining === 0 ? 'Se agotaron los intentos' : '¡Palabra encontrada!'}
+            </p>
+            <p className="text-sm text-[#6B7280] text-center">
+              {progress?.mistakesRemaining === 0
+                ? 'La palabra quedó sin resolver. Puedes continuar con el siguiente término.'
+                : 'Buen trabajo. Continúa con el siguiente término.'}
+            </p>
+            <button
+              type="button"
+              onClick={handleNextWord}
+              disabled={submitting}
+              className="h-11 px-7 rounded-full bg-[#17191B] text-white text-xs sm:text-sm font-semibold hover:bg-black disabled:opacity-40 transition-all"
+            >
+              {submitting ? 'Enviando…' : lastWord ? 'Ver resultado' : 'Siguiente palabra →'}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
